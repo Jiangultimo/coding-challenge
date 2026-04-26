@@ -1,0 +1,78 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --color-paper: #f3efe2;
+  --color-panel: #fffaf0;
+  --color-panel-muted: #ebe2cf;
+  --color-ink: #181713;
+  --color-muted: #6b6258;
+  --color-soft: #9d9284;
+  --color-line: #d5c8b5;
+  --color-line-strong: #181713;
+  --color-accent: #d9572a;
+  --color-error: #b3261e;
+  --color-focus: #1d6fd6;
+  --background: var(--color-paper);
+  --foreground: var(--color-ink);
+  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+  --font-sans: "Avenir Next", Avenir, "Gill Sans", "Trebuchet MS", sans-serif;
+  --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-accent) 30%, transparent);
+}
+
+.font-sans {
+  font-family: var(--font-sans);
+}
+
+.font-display {
+  font-family: var(--font-display);
+  font-weight: 600;
+}
+
+.document-workbench {
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--color-accent) 10%, transparent), transparent 32%),
+    linear-gradient(var(--color-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-line) 1px, transparent 1px),
+    var(--color-paper);
+  background-size:
+    auto,
+    34px 34px,
+    34px 34px,
+    auto;
+}
+
+.control-focus:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .workbench-reveal {
+    animation: workbench-reveal 520ms ease-out both;
+  }
+}
+
+@keyframes workbench-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

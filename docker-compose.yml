@@ -1,0 +1,65 @@
+services:
+  app:
+    build:
+      context: .
+      target: runner
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    environment:
+      HOSTNAME: 0.0.0.0
+      PORT: 3000
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: ${POSTGRES_USER:-document_analyzer}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-document_analyzer}
+      POSTGRES_DATABASE: ${POSTGRES_DATABASE:-document_analyzer}
+      PDF_STORAGE_DIR: ${PDF_STORAGE_DIR:-storage/pdfs}
+      QDRANT_URL: http://qdrant:6333
+      QDRANT_API_KEY: ${QDRANT_API_KEY:-local-qdrant-key}
+      QDRANT_COLLECTION_NAME: ${QDRANT_COLLECTION_NAME:-document-analyzer}
+      APP_NO_PROXY: ${APP_NO_PROXY:-localhost,127.0.0.1},db,qdrant
+    volumes:
+      - ./${PDF_STORAGE_DIR:-storage/pdfs}:/app/${PDF_STORAGE_DIR:-storage/pdfs}
+    depends_on:
+      db:
+        condition: service_healthy
+      qdrant:
+        condition: service_started
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "node -e \"fetch('http://127.0.0.1:3000/api/health').then((response) => process.exit(response.ok ? 0 : 1)).catch(() => process.exit(1))\"",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  db:
+    image: postgres:16-alpine
+    ports:
+      - "127.0.0.1:5432:5432"
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-document_analyzer}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-document_analyzer}
+      POSTGRES_DB: ${POSTGRES_DATABASE:-document_analyzer}
+    volumes:
+      - ./${POSTGRES_DATA_DIR:-storage/postgres}:/var/lib/postgresql/data
+      - ./db/migrations/0001_initial.sql:/docker-entrypoint-initdb.d/0001_initial.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  qdrant:
+    image: qdrant/qdrant:v1.12.6
+    ports:
+      - "127.0.0.1:6333:6333"
+    environment:
+      QDRANT__SERVICE__API_KEY: ${QDRANT_API_KEY:-local-qdrant-key}
+    volumes:
+      - ./${QDRANT_STORAGE_DIR:-storage/qdrant}:/qdrant/storage
